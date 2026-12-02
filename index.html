@@ -81,6 +81,10 @@ td{padding:12px 10px;vertical-align:top}
 .rv-total{display:flex;justify-content:space-between;align-items:center;border-top:2px solid #8a3d0f;padding-top:12px;margin-top:6px;font-size:1.15rem;font-weight:700;color:#8a3d0f}
 .rv-notice{background:#fff8e1;border:1px solid #f3d9a4;color:#7a4a12;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:.86rem;line-height:1.7}
 .rv-notice b{color:#d62828;font-weight:800}
+.rv-note{margin-top:12px}
+.rv-note label{display:block;font-size:.85rem;color:#666;font-weight:600;margin-bottom:6px}
+.rv-note textarea{width:100%;padding:10px 12px;border:1.5px solid #ddd;border-radius:10px;font-size:1rem;font-family:inherit;line-height:1.5;resize:none}
+.rv-note textarea:focus{outline:none;border-color:#d5641f}
 .rv-actions{display:flex;gap:10px;margin-top:16px}
 .rv-back{flex:1;padding:14px;background:#efe6df;color:#555;border:none;border-radius:12px;font-size:1rem;cursor:pointer}
 .rv-submit{flex:1.4;padding:14px;background:#d5641f;color:#fff;border:none;border-radius:12px;font-size:1rem;font-weight:600;cursor:pointer}
@@ -225,6 +229,10 @@ body.closed .catbar,body.closed .cat-tip,body.closed .tbl,body.closed .cart-bar,
     <div class="rv-name" id="rvName"></div>
     <div class="rv-list" id="rvList"></div>
     <div class="rv-total"><span>總計</span><span id="rvTotal">$0</span></div>
+    <div class="rv-note">
+      <label for="rvNote">備註（選填）</label>
+      <textarea id="rvNote" rows="2" maxlength="200" placeholder="有想跟小幫手說的可以寫在這裡"></textarea>
+    </div>
     <div class="rv-actions">
       <button class="rv-back" onclick="closeReview()">← 繼續選購</button>
       <button class="rv-submit" id="rvSubmit" onclick="confirmSubmit()">✅ 確認送出</button>
@@ -486,7 +494,8 @@ function confirmSubmit(){
   if(!items.length){alert('請至少選購一項商品');return;}
   const btn=document.getElementById('rvSubmit');
   btn.disabled=true;btn.textContent='送出中…';
-  apiPost({action:'order', name, items})
+  const note=document.getElementById('rvNote').value.trim().slice(0,200);
+  apiPost({action:'order', name, items, note})
     .then(r=>{
       btn.disabled=false;btn.textContent='✅ 確認送出';
       if(r && r.success){ closeReview(); showThanks(); }
@@ -504,6 +513,7 @@ function forceClose(){
   document.getElementById('ov').classList.remove('show');
   Object.keys(qtyMap).forEach(k=>delete qtyMap[k]);
   document.getElementById('nm').value='';
+  document.getElementById('rvNote').value='';
   clearSearch(true);
   curCat='';            
   buildTabs();

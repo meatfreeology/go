@@ -306,6 +306,7 @@ function apiPost(payload){
     .then(r=>r.json());
 }
 
+let newItemRank=null;
 apiGet('items')
   .then(d=>{
     if(!d || !d.ok) throw new Error(d && d.error || 'bad response');
@@ -313,7 +314,37 @@ apiGet('items')
     const dl = d.deadline || FALLBACK_DEADLINE;
     document.getElementById('period').textContent = d.name + (dl ? '　⏰ 結單 ' + dl : '');
     if(d.open===false){ showClosed(dl); return; }       // 已結單：不顯示品項、不能送單
-    all=d.items; buildTabs(); render();
+    all=d.items;
+    if(d.name==='12/25-12/31') {
+      all=all.filter(it=>it.name.replace(/[【】\s]/g,'')!=='紅藜天然澱粉分解酵素');
+      const ranks=new Map([
+        "功勞葉＋白頭翁湯",
+        "日本蕪菁",
+        "蘇梗＋四君子湯",
+        "日本里芋＋半夏瀉心湯",
+        "垂盆草＋水飛薊素",
+        "秦皮明目散",
+        "三春柳＋地膚子＋薏苡仁",
+        "地錦草＋玉竹＋銀耳",
+        "香薷丸",
+        "知柏地黃丸＋牡丹皮＋女貞子＋鬱金＋五味子",
+        "桑枝＋益母草＋獨活＋丹皮＋老薑＋番紅花＋伸筋草＋佛手花（藥浴包）",
+        "白芥子＋魚腥草＋胖大海＋麥門冬＋枇杷葉",
+        "石蟬草",
+        "光果甘草＋四君子湯",
+        "板藍根＋葛根＋桂枝＋前胡＋蘆根",
+        "紅骨蛇草",
+        "九死還魂草",
+        "大丁癀＋千年健",
+        "清明草＋伸筋草",
+        "法國碧蘿芷",
+        "虎頭丁＋川七＋桑寄生",
+        "松節散",
+        "天堂果"
+      ].map((name,index)=>[name,index]));
+      newItemRank=it=>ranks.get(it.name) ?? ranks.size;
+    }
+    buildTabs(); render();
   })
   .catch(()=>{document.getElementById('tb').innerHTML='<tr><td colspan="3" class="empty">載入失敗，請重新整理頁面</td></tr>';});
 
@@ -416,7 +447,8 @@ function render(){
   }else{
     list=itemsForTab(curCat);
     // 入冬必備的品項排在每一頁最上面，其餘照原本順序
-    list=[...list.filter(isPromo), ...list.filter(it=>!isPromo(it))];
+    if(curCat==='當月新品' && newItemRank) list.sort((a,b)=>newItemRank(a)-newItemRank(b));
+    else list=[...list.filter(isPromo), ...list.filter(it=>!isPromo(it))];
   }
 
   if(!list.length){
